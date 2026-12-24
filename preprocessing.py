@@ -1,4 +1,4 @@
-"""Median and Gaussian noise filtering, comparison, and saving results.
+"""Mean, median, Gaussian and adaptive noise filtering, comparison, and saving results.
 Run:  python preprocessing.py"""
 import csv
 from pathlib import Path
@@ -60,11 +60,13 @@ def stroke_score(img, gt):
     return float(200 * np.sum(pred & true) / max(pred.sum() + true.sum(), 1))
 
 
-FILTERS = [("none", 0), ("median", 3), ("median", 5), ("gaussian", 3), ("gaussian", 5)]
+FILTERS = [("none", 0), ("median", 3), ("median", 5), ("gaussian", 3), ("gaussian", 5),
+           ("mean", 3), ("mean", 5), ("adaptive", 3), ("adaptive", 5)]
+METHODS = ("median", "gaussian", "mean", "adaptive")
 
 
 def main():
-    for folder in ("before", "after_median", "after_gaussian", "comparison"):
+    for folder in ("before", "comparison", *[f"after_{m}" for m in METHODS]):
         (OUT / folder).mkdir(parents=True, exist_ok=True)
     pairs = load_pairs()
     rows = []
@@ -92,7 +94,7 @@ def main():
     # Before / after images
     for name, gray, _ in pairs:
         cv2.imwrite(str(OUT / "before" / f"{name}.png"), gray)
-        for method in ("median", "gaussian"):
+        for method in METHODS:
             cv2.imwrite(str(OUT / f"after_{method}" / f"{name}.png"), denoise(gray, method, 3))
 
     # Enlarged crop with the most text, to judge the letters visually
@@ -104,7 +106,8 @@ def main():
         panels = []
         for title, image in [("clean", gray), ("noisy", img),
                              ("median 3x3", denoise(img, "median")),
-                             ("gaussian 3x3", denoise(img, "gaussian"))]:
+                             *[(f"{m} 3x3", denoise(img, m))
+                               for m in METHODS[1:]]]:
             crop = cv2.resize(image[y:y + 120, x:x + 200], None, fx=3, fy=3,
                               interpolation=cv2.INTER_NEAREST)
             crop = cv2.copyMakeBorder(crop, 40, 5, 5, 5, cv2.BORDER_CONSTANT, value=255)
@@ -117,7 +120,7 @@ def main():
         folder = OUT / "arabic" / name
         folder.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(folder / "before.png"), gray)
-        for method in ("median", "gaussian"):
+        for method in METHODS:
             cv2.imwrite(str(folder / f"after_{method}.png"), denoise(gray, method, 3))
     print("Arabic scans processed:", len(scans))
     print("Saved in", OUT)
