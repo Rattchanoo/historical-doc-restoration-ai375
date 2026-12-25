@@ -24,15 +24,17 @@ The project dataset contains:
 
 - **116 original document images**
 - **116 corresponding ground-truth images**
-- **16 Arabic document scans**
+- **16 Arabic-script images** (some from an old notebook at home, others collected from Pinterest)
 
 The dataset is organized into three main directories:
 
 - `data/images/` – Original document images.
 - `data/gt/` – Corresponding ground-truth images.
-- `data/arabic/` – Arabic document scans.
+- `data/arabic/` – Arabic-script images (visual testing only).
 
 The dataset files are managed using **Git LFS**.
+
+**Source:** DIBCO 2009-2014 and 2016-2018, downloaded from https://github.com/Leedeng/SauvolaNet
 
 ## 4. Methods Implemented
 
@@ -192,6 +194,18 @@ To run the implemented experiments, execute the corresponding Python scripts fro
 
 Generated visual results and evaluation files are saved in the `outputs/` and `results_preprocessing/` directories.
 
+Demo of the Phase 1 stages (add an image path to use another image):
+
+```bash
+python demo.py
+```
+
+Otsu before and after illumination correction:
+
+```bash
+python compare_illumination.py
+```
+
 ## 10. Current Project Status
 
 **Phase 1 – Implementation and Preliminary Evaluation**
@@ -209,7 +223,7 @@ Further development and evaluation will be carried out in subsequent project pha
 
 ## 11. Team
 
-**Course:** AI375 – Artificial Intelligence
+**Course:** AI375 – Digital Image Processing
 
 **Project:** Project 3 – Historical Document Restoration
 
