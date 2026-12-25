@@ -5,7 +5,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from data_loader import load_pairs, load_arabic
-
+import matplotlib.pyplot as plt
 OUT = Path(__file__).resolve().parent / "results_preprocessing"
 
 
@@ -59,7 +59,29 @@ def stroke_score(img, gt):
     pred, true = binary < 128, gt < 128
     return float(200 * np.sum(pred & true) / max(pred.sum() + true.sum(), 1))
 
+def save_histogram(images, output_path):
+    plt.figure(figsize=(10, 6))
 
+    for label, img in images.items():
+        plt.hist(
+            img.ravel(),
+            bins=256,
+            range=(0, 256),
+            density=True,
+            histtype="step",
+            linewidth=1.5,
+            label=label
+        )
+
+    plt.title("Grayscale Histogram Comparison")
+    plt.xlabel("Pixel Intensity")
+    plt.ylabel("Normalized Frequency")
+    plt.legend()
+    plt.grid(alpha=0.2)
+    plt.tight_layout()
+
+    plt.savefig(output_path, dpi=300)
+    plt.close()
 FILTERS = [("none", 0), ("median", 3), ("median", 5), ("gaussian", 3), ("gaussian", 5),
            ("mean", 3), ("mean", 5), ("adaptive", 3), ("adaptive", 5)]
 METHODS = ("median", "gaussian", "mean", "adaptive")
@@ -70,7 +92,24 @@ def main():
         (OUT / folder).mkdir(parents=True, exist_ok=True)
     pairs = load_pairs()
     rows = []
+        # Save histogram comparison for one representative image
+    histogram_dir = OUT / "histograms"
+    histogram_dir.mkdir(parents=True, exist_ok=True)
 
+    name, gray, _ = pairs[0]
+
+    histogram_images = {
+        "Original": gray,
+        "Median": denoise(gray, "median", 3),
+        "Gaussian": denoise(gray, "gaussian", 3),
+        "Mean": denoise(gray, "mean", 3),
+        "Adaptive": denoise(gray, "adaptive", 3)
+    }
+
+    save_histogram(
+        histogram_images,
+        histogram_dir / f"{name}_histogram.png"
+    )
     for kind in ("original", "gaussian_noise", "salt_pepper"):
         rng = np.random.default_rng(0)
         noisy = [(n, g, add_noise(g, kind, rng), gt) for n, g, gt in pairs]

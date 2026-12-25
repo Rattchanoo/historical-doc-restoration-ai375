@@ -1,4 +1,26 @@
+
+# Python environments
 .venv/
+.venv-1/
+venv/
+
+# Python cache
 __pycache__/
+*.py[cod]
 *.pyc
+
+# Backup files
+*_backup.py
+
+# macOS
+.DS_Store
+
+# Jupyter
 .ipynb_checkpoints/
+
+# Generated preprocessing images
+results_preprocessing/before/
+results_preprocessing/after_gaussian/
+results_preprocessing/after_mean/
+results_preprocessing/after_median/
+results_preprocessing/after_adaptive/
