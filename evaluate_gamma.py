@@ -26,6 +26,12 @@ for gamma in gamma_values:
 
     restored = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
 
+    if restored is not None:
+        # Binarize first: the ground truth is black and white
+        restored = cv2.threshold(
+            restored, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU
+        )[1]
+
     if restored is None:
         raise FileNotFoundError(f"Cannot read: {image_path}")
 
