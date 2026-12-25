@@ -214,8 +214,8 @@ Further development and evaluation will be carried out in subsequent project pha
 **Project:** Project 3 – Historical Document Restoration
 
 **Team Members:**
-- [Team Member 1]
-- [Team Member 2]
-- [Team Member 3]
+- Rawan Mohammad Altheeb 
+- Jana medhat awawdeh
+- Shahed majed Al hasani
 
-**Instructor:** [Instructor Name]
+**Instructor:** Ahmad ALzoubi
